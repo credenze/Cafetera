@@ -1,6 +1,6 @@
 # Activar las cuentas compartidas
 
-El código está preparado, pero hasta configurar Supabase no se pueden apuntar cafés. No hay contraseñas predefinidas ni credenciales dentro del repositorio.
+**Esta guía es para una instalación nueva.** La instalación del turno A ya funciona y tiene datos reales: no ejecutes estos pasos sobre ella. No hay contraseñas predefinidas ni credenciales dentro del repositorio.
 
 ## 1. Crear el servicio de datos
 
@@ -8,7 +8,7 @@ Crea un proyecto en https://supabase.com/dashboard. Revisa las condiciones y el 
 
 En Authentication, desactiva el registro de usuarios nuevos (Allow new users to sign up). Solo el administrador dará de alta las cinco cuentas.
 
-En SQL Editor ejecuta el archivo `supabase.sql` una sola vez en el proyecto nuevo.
+En SQL Editor ejecuta una sola vez en el proyecto nuevo, y en este orden, `supabase.sql` y `pagos-entre-companeros.sql`. El segundo añade las compras con concepto y los pagos directos, que la app necesita.
 
 ## 2. Crear las cinco cuentas
 
@@ -67,15 +67,16 @@ La página y el código serán públicos, pero las cuentas y movimientos se cons
 - Entra como Juan Pablo y apunta un café: deuda 0,50 €.
 - Entra como Moises en otro navegador: debe ver ese apunte tras actualizar.
 - Moises no debe poder anular el café de Juan Pablo.
-- Juan Pablo registra una compra de leche de 1,50 €: saldo 1,00 € a su favor.
+- Juan Pablo registra una compra de producto de 1,50 € con el concepto «leche»: saldo 1,00 € a su favor.
+- Moises apunta un café y registra un pago de 0,50 € a Juan Pablo: Moises queda al día y Juan Pablo conserva 0,50 € a su favor.
 - Anula los apuntes de prueba desde su cuenta. Quedarán identificados como anulados.
 - Exporta movimientos periódicamente. El JSON no contiene contraseñas. Para recuperación completa utiliza también las herramientas de copia de la base de datos; el JSON exportado no se restaura desde la app.
 
-La app actualiza las cuentas cada 30 segundos mientras la sesión está abierta y permite refrescarlas manualmente. Bloquea la sesión tras 5 minutos sin actividad. No permite apuntes sin conexión: si una petición tarda o falla, actualiza antes de repetir para comprobar si llegó a guardarse.
+La app actualiza las cuentas cada 30 segundos mientras la sesión está abierta y permite refrescarlas manualmente. Bloquea la sesión tras 5 minutos sin actividad. No permite apuntes sin conexión: si una petición falla, comprueba si llegó a guardarse. Cuando no puede saberlo lo indica, y repetir el mismo apunte en esa pestaña no lo duplica. Si has cerrado la pestaña, mira el historial antes de repetir.
 
 ## Cómo se calculan las cuentas
 
-Deuda = cafés × 0,50 € − pagos a caja − compras. Se admiten saldos a favor. Los pagos representan dinero entregado, las compras representan gastos pagados por el compañero. No registres una misma aportación como pago y como compra, porque se descontaría dos veces.
+Deuda = cafés × 0,50 € − pagos a caja − compras − pagos directos hechos + pagos directos recibidos. Se admiten saldos a favor. Los pagos representan dinero entregado, las compras representan gastos pagados por el compañero. No registres una misma aportación como pago y como compra, porque se descontaría dos veces.
 
 El neto de caja es pagos menos compras, sin saldo inicial. No sustituye el recuento del dinero físico.
 
